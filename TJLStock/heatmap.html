@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S&amp;P 500 Heat Map | MarketGrid</title>
+<!-- Film prop for "To Just Live": a fictional market-data site showing the S&P 500 having a terrible day.
+     Tiles are sized by (approximate) market cap; every daily change is made up and negative. -->
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #22262f; color: #e6e8ec; font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; overflow: hidden; }
+  .app { display: grid; grid-template-rows: auto auto auto 1fr; height: 100vh; }
+  .site { display: flex; align-items: center; gap: 28px; background: #14171d; padding: 10px 20px; border-bottom: 1px solid #343a46; }
+  .brand { font-weight: 800; font-size: 19px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .brand i { display: grid; grid-template-columns: repeat(3, 5px); gap: 2px; }
+  .brand i b { width: 5px; height: 5px; background: #f63538; } .brand i b:nth-child(2n) { background: #8b444e; }
+  .site nav { display: flex; gap: 22px; font-size: 13px; color: #aab1bd; }
+  .site nav .on { color: #fff; }
+  .site .search { margin-left: auto; background: #2a2f3a; color: #8b93a1; border-radius: 4px; padding: 6px 12px; width: 260px; font-size: 12px; }
+  .idx { display: flex; gap: 28px; padding: 9px 20px; background: #1a1e26; border-bottom: 1px solid #343a46; font-size: 13px; align-items: baseline; }
+  .idx div { display: flex; gap: 8px; align-items: baseline; } .idx b { color: #fff; } .idx .dn { color: #ff4d55; font-weight: 700; }
+  .idx .big b { font-size: 16px; } .idx .big .dn { font-size: 16px; }
+  .idx .when { margin-left: auto; color: #8b93a1; font-size: 12px; }
+  .ctl { display: flex; align-items: center; gap: 16px; padding: 8px 20px; font-size: 12px; color: #aab1bd; }
+  .ctl .pill { background: #2f3542; color: #fff; border-radius: 3px; padding: 4px 10px; }
+  .ctl .legend { margin-left: auto; display: flex; align-items: center; gap: 0; }
+  .ctl .legend span { width: 42px; text-align: center; padding: 3px 0; color: #fff; font-size: 11px; }
+  .news { background: #b3121d; color: #fff; font-size: 13px; font-weight: 600; padding: 7px 20px; display: flex; gap: 12px; }
+  .news b { background: #fff; color: #b3121d; padding: 0 6px; border-radius: 2px; font-size: 11px; letter-spacing: 0.06em; display: flex; align-items: center; }
+  #map { position: relative; margin: 0 8px 8px; }
+  .sec { position: absolute; background: #262931; }
+  .sec .lbl { position: absolute; left: 0; right: 0; top: 0; height: 17px; padding: 2px 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #d6d9df; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+  .tile { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; color: #fff; text-align: center; line-height: 1.05;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); border: 1px solid #262931; }
+  .tile .t { font-weight: 700; }
+  .tile .p { opacity: 0.95; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="site">
+    <div class="brand"><i><b></b><b></b><b></b><b></b><b></b><b></b></i>MarketGrid</div>
+    <nav><span>Home</span><span>News</span><span>Screener</span><span class="on">Maps</span><span>Groups</span><span>Portfolio</span><span>Futures</span></nav>
+    <div class="search">Search ticker, company or profile</div>
+  </header>
+  <div class="idx" id="idx"></div>
+  <div class="news" id="news"><b>BREAKING</b>Stocks plunge in broad sell-off as CEO scandal rattles investors; every S&amp;P 500 sector in the red</div>
+  <div id="mapwrap" style="display:grid;grid-template-rows:auto 1fr;min-height:0">
+    <div class="ctl"><span>Map:</span><span class="pill">S&amp;P 500</span><span>Timeframe:</span><span class="pill">1 Day Performance</span><span>Size:</span><span class="pill">Market Cap</span>
+      <div class="legend" id="legend"></div></div>
+    <div id="map"></div>
+  </div>
+</div>
+
+<script>
+// [ticker, approx market cap ($B)] by sector. Daily changes are generated below (all negative).
+const SECTORS = {
+  'Technology': [['AAPL',3400],['MSFT',3300],['NVDA',3200],['AVGO',1100],['ORCL',450],['CRM',280],['CSCO',230],['AMD',230],['ACN',220],['ADBE',220],['IBM',210],['NOW',190],['TXN',180],['QCOM',180],['INTU',180],['AMAT',150],['PANW',120],['ANET',120],['MU',110],['ADI',110],['LRCX',100],['KLAC',90],['INTC',90],['APH',90],['SNPS',80],['CDNS',80],['MSI',75],['FTNT',75],['ADSK',60],['ROP',60],['NXPI',55],['MCHP',40],['HPQ',33],['DELL',85],['TEL',45]],
+  'Communication Services': [['GOOGL',1100],['GOOG',1000],['META',1500],['NFLX',400],['TMUS',260],['DIS',200],['VZ',180],['T',170],['CMCSA',150],['CHTR',50],['EA',40],['TTWO',35],['WBD',25]],
+  'Consumer Cyclical': [['AMZN',2200],['TSLA',1100],['HD',380],['MCD',210],['BKNG',160],['LOW',140],['TJX',140],['SBUX',110],['NKE',110],['ABNB',85],['CMG',80],['ORLY',75],['MAR',75],['GM',55],['F',45],['AZO',55],['HLT',60],['ROST',48],['YUM',40],['LULU',35]],
+  'Financial': [['BRK-B',1000],['JPM',680],['V',600],['MA',500],['BAC',330],['WFC',250],['MS',200],['AXP',200],['GS',180],['SPGI',160],['PGR',150],['BLK',150],['SCHW',140],['C',130],['CB',110],['MMC',110],['ICE',90],['CME',90],['PYPL',80],['USB',70],['PNC',75],['AON',80],['MCO',85],['COF',70],['TRV',55]],
+  'Healthcare': [['LLY',800],['UNH',500],['JNJ',380],['ABBV',330],['MRK',250],['TMO',210],['ABT',200],['ISRG',180],['DHR',170],['AMGN',160],['PFE',150],['BSX',140],['SYK',140],['GILD',120],['VRTX',120],['MDT',110],['BMY',110],['ELV',90],['CVS',80],['ZTS',80],['CI',85],['REGN',90],['HCA',85],['MCK',75],['BDX',65]],
+  'Industrials': [['GE',210],['CAT',180],['RTX',170],['UBER',150],['HON',140],['UNP',140],['ETN',130],['BA',120],['DE',120],['ADP',120],['LMT',110],['UPS',110],['WM',90],['GD',75],['ITW',75],['NOC',75],['EMR',70],['FDX',65],['CSX',65],['PH',85],['TT',85],['CTAS',80],['MMM',70],['NSC',55]],
+  'Consumer Defensive': [['WMT',750],['COST',420],['PG',390],['KO',300],['PM',230],['PEP',210],['MO',95],['MDLZ',85],['CL',75],['TGT',65],['KMB',45],['GIS',35],['KDP',45],['KR',45],['STZ',40]],
+  'Energy': [['XOM',480],['CVX',270],['COP',120],['WMB',70],['EOG',70],['KMI',60],['SLB',60],['PSX',55],['MPC',50],['OXY',45],['OKE',55],['VLO',45]],
+  'Utilities': [['NEE',150],['SO',100],['DUK',90],['CEG',90],['AEP',55],['SRE',55],['VST',55],['D',47],['EXC',45],['PCG',40]],
+  'Real Estate': [['PLD',100],['AMT',95],['WELL',90],['EQIX',85],['SPG',60],['O',50],['PSA',50],['CCI',45],['DLR',55]],
+  'Basic Materials': [['LIN',220],['SHW',90],['ECL',70],['APD',65],['FCX',60],['NEM',60],['CTVA',40],['DD',33],['NUE',33],['DOW',30]],
+};
+const SECTOR_DROP = { 'Technology': -10.4, 'Communication Services': -9.7, 'Consumer Cyclical': -9.3, 'Financial': -8.2, 'Healthcare': -6.0,
+  'Industrials': -7.5, 'Consumer Defensive': -4.4, 'Energy': -6.9, 'Utilities': -3.8, 'Real Estate': -5.6, 'Basic Materials': -7.0 };
+const OVERRIDE = { NVDA: -14.8, TSLA: -16.2, META: -13.4, AAPL: -9.6, MSFT: -8.9, AMZN: -11.7, AVGO: -12.9, AMD: -15.1 };
+
+// deterministic "random" so the map is identical on every reload / retake
+let seed = 20261204; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+const secs = Object.entries(SECTORS).map(([name, cos]) => ({ name, items: cos.map(([t, v]) => ({ t, v,
+  p: OVERRIDE[t] ?? Math.min(-0.9, SECTOR_DROP[name] + (rnd() - 0.5) * 5) })) }));
+secs.forEach((s) => (s.v = s.items.reduce((a, i) => a + i.v, 0)));
+
+// index readouts (S&P change is the market-cap-weighted average of the tiles)
+const all = secs.flatMap((s) => s.items), capSum = all.reduce((a, i) => a + i.v, 0);
+const spx = all.reduce((a, i) => a + i.p * i.v, 0) / capSum;
+const fmt = (n, d = 2) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const idx = [['S&P 500', 6712.40, spx, true], ['NASDAQ', 22841.15, spx * 1.24], ['DOW', 47310.62, spx * 0.86], ['RUSSELL 2000', 2398.71, spx * 1.08]];
+document.getElementById('idx').innerHTML = idx.map(([n, prev, p, big]) => { const lvl = prev * (1 + p / 100);
+  return `<div class="${big ? 'big' : ''}"><span>${n}</span><b>${fmt(lvl)}</b><span class="dn">&#9660; ${fmt(lvl - prev)} (${fmt(p)}%)</span></div>`; }).join('')
+  + `<span class="when">Market closed · 4:00 PM ET</span>`;
+
+// red color scale: -1% dark maroon ... -8% or worse bright red (no green anywhere)
+const lerp = (a, b, t) => Math.round(a + (b - a) * t);
+const color = (p) => { const t = Math.max(0, Math.min(1, (-p - 1) / 7)); return `rgb(${lerp(110, 246, t)},${lerp(47, 53, t)},${lerp(54, 56, t)})`; };
+document.getElementById('legend').innerHTML = [-1, -2, -3, -4, -5, -6, -8].map((p) => `<span style="background:${color(p)}">${p}%</span>`).join('');
+
+// squarified treemap
+function worst(row, side, k) { const s = row.reduce((a, i) => a + i.v, 0) * k, mx = Math.max(...row.map((i) => i.v)) * k, mn = Math.min(...row.map((i) => i.v)) * k;
+  return Math.max((side * side * mx) / (s * s), (s * s) / (side * side * mn)); }
+function squarify(items, x, y, w, h) {
+  const out = [], total = items.reduce((a, i) => a + i.v, 0), k = (w * h) / total;
+  let rest = [...items].sort((a, b) => b.v - a.v);
+  while (rest.length) {
+    const side = Math.min(w, h); let row = [rest[0]], best = worst(row, side, k);
+    for (let i = 2; i <= rest.length; i++) { const r = worst(rest.slice(0, i), side, k); if (r > best) break; best = r; row = rest.slice(0, i); }
+    const thick = (row.reduce((a, i) => a + i.v, 0) * k) / side; let off = 0;
+    for (const it of row) { const len = (it.v * k) / thick;
+      out.push(w >= h ? { it, x, y: y + off, w: thick, h: len } : { it, x: x + off, y, w: len, h: thick }); off += len; }
+    if (w >= h) { x += thick; w -= thick; } else { y += thick; h -= thick; }
+    rest = rest.slice(row.length);
+  }
+  return out;
+}
+function draw() {
+  const map = document.getElementById('map'); map.innerHTML = '';
+  const W = map.clientWidth, H = map.clientHeight, LBL = 17;
+  let html = '';
+  for (const s of squarify(secs, 0, 0, W, H)) {
+    html += `<div class="sec" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px"><div class="lbl">${s.it.name}</div></div>`;
+    for (const c of squarify(s.it.items, s.x + 1, s.y + LBL, s.w - 2, s.h - LBL - 1)) {
+      const fs = Math.max(8, Math.min(46, c.w / (c.it.t.length * 0.62 + 0.8), c.h / 2.6));
+      const showP = c.h > fs * 2.1 && c.w > 34, showT = c.w > 16 && c.h > 11;
+      html += `<div class="tile" style="left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;background:${color(c.it.p)}">`
+        + (showT ? `<span class="t" style="font-size:${fs.toFixed(1)}px">${c.it.t}</span>` : '')
+        + (showP ? `<span class="p" style="font-size:${(fs * 0.55).toFixed(1)}px">${fmt(c.it.p)}%</span>` : '') + '</div>';
+    }
+  }
+  map.innerHTML = html;
+}
+addEventListener('resize', draw);
+draw();
+</script>
+</body>
+</html>

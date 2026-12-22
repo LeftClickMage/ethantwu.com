@@ -1,0 +1,235 @@
+[<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Positions | Fideliguard Investments</title>
+<!-- Film prop for "To Just Live": fictional brokerage (Fideliguard) laid out like a typical brokerage positions page. All numbers are made up. -->
+<style>
+  * { box-sizing: border-box; }
+  :root { --green: #2f7a35; --green-d: #276a2c; --ink: #1d1d1d; --muted: #5f6368; --line: #d9d9d9; --bg: #f2f2f2; --loss: #c4122f; --gain: #1f7a33; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 13px; }
+  a { color: inherit; text-decoration: none; }
+  .loss { color: var(--loss); } .gain { color: var(--gain); }
+
+  /* header */
+  .top { background: var(--green); color: #fff; }
+  .top .row1 { display: flex; align-items: center; gap: 28px; padding: 10px 28px 8px; }
+  .logo { display: flex; align-items: center; gap: 9px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .logo i { width: 22px; height: 22px; border-radius: 50%; background: #fff; position: relative; display: inline-block; }
+  .logo i::after { content: ''; position: absolute; left: 6px; top: 5px; width: 10px; height: 12px; border-radius: 0 0 6px 6px; background: var(--green); }
+  .util { display: flex; gap: 0; font-size: 11px; letter-spacing: 0.02em; }
+  .util span { padding: 0 10px; border-left: 1px solid rgba(255,255,255,.5); } .util span:first-child { border-left: 0; padding-left: 0; }
+  .search { margin-left: auto; background: #fff; color: #666; border-radius: 16px; padding: 7px 14px; width: 290px; font-size: 12px; display: flex; gap: 8px; align-items: center; }
+  .nav { display: flex; justify-content: space-around; padding: 9px 28px 10px; font-size: 14px; border-top: 1px solid rgba(255,255,255,.18); }
+  .tools { background: #111; color: #fff; display: flex; align-items: center; gap: 34px; padding: 9px 28px; font-size: 12px; }
+  .tools span { display: flex; align-items: center; gap: 7px; } .tools .msg { margin-left: auto; }
+  .tools svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2; }
+
+  /* layout */
+  .wrap { display: grid; grid-template-columns: 300px 1fr; gap: 0; max-width: 1500px; margin: 0 auto; padding: 22px 24px 40px; }
+  .side { background: #fff; border-radius: 14px; padding: 18px 16px; align-self: start; margin-right: 22px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .side .gear { text-align: right; color: #555; font-size: 18px; margin: -4px 0 6px; }
+  .all { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 8px 14px; border-bottom: 1px solid var(--line); }
+  .all b { font-size: 14px; } .all .amt { text-align: right; } .all .amt div:first-child { font-size: 17px; font-weight: 700; }
+  .all .amt div:last-child { font-size: 11.5px; margin-top: 2px; }
+  .grp { font-size: 13px; padding: 18px 8px 8px; color: #333; }
+  .acct { display: flex; justify-content: space-between; gap: 10px; padding: 10px 8px; border-radius: 8px; margin-bottom: 4px; }
+  .acct.sel { border: 1.5px solid #555; background: #f7f7f7; }
+  .acct .n { font-weight: 600; } .acct .s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .acct .v { text-align: right; white-space: nowrap; } .acct .v div:last-child { font-size: 11px; margin-top: 2px; }
+  .side .act { display: flex; align-items: center; gap: 10px; padding: 14px 8px 4px; color: #333; }
+  .side .act i { font-style: normal; font-size: 20px; width: 20px; text-align: center; }
+
+  /* main */
+  .main { min-width: 0; }
+  .back { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 2px 0 14px; }
+  .hero { background: #fff; border-radius: 14px; padding: 22px 28px 24px; box-shadow: 0 1px 2px rgba(0,0,0,.06); display: flex; align-items: flex-end; gap: 40px; margin-bottom: 22px; border-left: 8px solid var(--green); }
+  .hero .lbl { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+  .hero .big { font-size: 68px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; margin-top: 6px; }
+  .hero .chg { display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; background: #fde8eb; color: var(--loss); font-weight: 700; font-size: 20px; padding: 7px 14px; border-radius: 8px; }
+  .hero .side2 { margin-left: auto; text-align: right; color: var(--muted); font-size: 12px; line-height: 1.7; }
+  .hero .side2 b { color: var(--ink); font-size: 15px; }
+  h1 { font-size: 34px; margin: 6px 0 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .tabs span { padding: 0 2px 10px; color: #444; } .tabs .on { color: var(--ink); font-weight: 600; border-bottom: 3px solid var(--green); }
+  .cust { text-align: right; padding: 14px 0; color: #444; font-size: 12px; }
+  .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.06); padding: 12px 0 0; overflow: hidden; }
+  .bar { display: flex; align-items: center; padding: 0 14px 12px; gap: 10px; }
+  .sel-box { border: 1px solid #999; border-radius: 6px; padding: 6px 12px; width: 150px; display: flex; justify-content: space-between; }
+  .bar .icons { margin-left: auto; display: flex; gap: 16px; color: #444; font-size: 15px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: right; font-weight: 600; font-size: 11px; color: #333; padding: 8px 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fafafa; vertical-align: bottom; line-height: 1.25; }
+  th:first-child, td:first-child { text-align: left; padding-left: 14px; }
+  td { text-align: right; padding: 9px 8px; border-bottom: 1px solid #ececec; white-space: nowrap; }
+  td .sym { font-weight: 700; color: #1a4fa0; } td .desc { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+  tr.grouphdr td { text-align: left; padding: 10px 14px 6px; font-weight: 700; font-size: 13px; }
+  tr.grouphdr td a { display: block; font-weight: 400; font-size: 11px; color: #1a4fa0; text-decoration: underline; margin-top: 3px; }
+  tr.note td { text-align: left; background: #f6f6f6; font-size: 11.5px; color: #333; padding: 8px 14px; }
+  tr.note td span { float: right; color: #777; }
+  tr.open td { background: #eef6ee; }
+  tr.detail > td { padding: 0 14px 14px; background: #fff; text-align: left; white-space: normal; }
+  .dbox { border: 1px solid #cfd8cf; border-radius: 6px; padding: 12px 14px; margin-top: 8px; }
+  .dbox .t { font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; }
+  .btns { display: flex; gap: 8px; margin: 10px 0 12px; }
+  .btn { border-radius: 16px; padding: 6px 16px; font-weight: 700; font-size: 12px; border: 1.5px solid var(--green); color: var(--green); background: #fff; }
+  .btn.fill { background: var(--green); color: #fff; }
+  .sub-tabs { display: flex; gap: 18px; font-size: 12px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .sub-tabs span { padding-bottom: 6px; } .sub-tabs .on { font-weight: 700; border-bottom: 2px solid #333; }
+  .dbox table th { background: #f3f3f3; }
+  .rng { display: inline-flex; flex-direction: column; align-items: stretch; width: 90px; font-size: 9px; color: #666; }
+  .rng i { position: relative; height: 3px; background: #ccc; margin: 3px 0; } .rng i b { position: absolute; top: -3px; width: 2px; height: 9px; background: #222; }
+  .rng span { display: flex; justify-content: space-between; }
+  tr.total td { font-weight: 700; border-top: 2px solid #bbb; background: #fafafa; }
+  .info { padding: 22px 4px; color: #444; font-size: 11px; line-height: 1.6; }
+  .info b { display: block; font-size: 14px; color: var(--ink); margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row1">
+    <div class="logo"><i></i>Fideliguard</div>
+    <div class="util"><span>CUSTOMER SERVICE</span><span>PROFILE</span><span>OPEN AN ACCOUNT</span><span>VIRTUAL ASSISTANT</span><span>LOG OUT</span></div>
+    <div class="search">&#9906; Search or get a quote</div>
+  </div>
+  <nav class="nav"><span>Accounts &amp; Trade</span><span>Planning &amp; Advice</span><span>News &amp; Research</span><span>Products</span><span>Why Fideliguard</span></nav>
+</header>
+<div class="tools">
+  <span><svg viewBox="0 0 24 24"><path d="M4 7h14l-3-3M20 17H6l3 3"/></svg>Trade</span>
+  <span><svg viewBox="0 0 24 24"><path d="M3 12h18M15 6l6 6-6 6"/></svg>Transfer</span>
+  <span><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>Pay Bills</span>
+  <span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Quote</span>
+  <span class="msg"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20h4"/></svg>Messages</span>
+</div>
+
+<div class="wrap">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <div class="back">&#8249;&nbsp; Accounts</div>
+    <section class="hero">
+      <div>
+        <div class="lbl">Total Balance · All Accounts</div>
+        <div class="big" id="heroTotal"></div>
+        <div class="chg" id="heroChg"></div>
+      </div>
+      <div class="side2">As of market close<br>Today's change <b class="loss" id="heroPct"></b></div>
+    </section>
+    <h1>Individual - TOD</h1>
+    <div class="tabs"><span>Summary</span><span class="on">Positions</span><span>Activity &amp; Orders</span><span>Balances</span><span>Documents</span></div>
+    <div class="cust">&#9638; Customize</div>
+    <div class="card">
+      <div class="bar"><div class="sel-box">Overview <span>&#8964;</span></div><div class="icons"><span>&#9906;</span><span>&#9881;</span><span>&#8635;</span><span>&#8942;</span></div></div>
+      <table id="pos"></table>
+    </div>
+    <div class="info"><b>Important Information</b>
+      Values shown are delayed and may not reflect the most recent market activity. Positions are as of the prior market close and are updated after the close each business day. Cost basis, gain/loss, and holding period information may not reflect adjustments required for tax reporting purposes. Investing involves risk, including risk of loss.
+    </div>
+  </main>
+</div>
+
+<script>
+// Portfolio numbers. Every total below is computed from these, so the page always adds up exactly.
+const TARGET = 1079386.27;          // all accounts, after today's drop
+const TODAY_PCT = -15.46;           // all accounts, today
+const CASH = 6812.44;               // core money-market position in the Individual account
+const POS = [                       // Individual - TOD holdings: value after today, today's %, last price, cost-basis ratio
+  { sym: 'VOO',   name: 'S&P 500 INDEX ETF',             value: 190400, pct: -11.2, price: 382.10, cost: 0.71 },
+  { sym: 'AAPL',  name: 'APPLE INC',                     value: 98200,  pct: -14.6, price: 161.40, cost: 0.62 },
+  { sym: 'MSFT',  name: 'MICROSOFT CORP',                value: 92300,  pct: -13.9, price: 312.55, cost: 0.74 },
+  { sym: 'NVDA',  name: 'NVIDIA CORP',                   value: 81100,  pct: -19.8, price: 98.12,  cost: 0.38 },
+  { sym: 'AMZN',  name: 'AMAZON.COM INC',                value: 64300,  pct: -16.2, price: 141.08, cost: 0.83 },
+  { sym: 'GOOGL', name: 'ALPHABET INC CL A',             value: 58200,  pct: -15.1, price: 128.66, cost: 0.79 },
+  { sym: 'META',  name: 'META PLATFORMS INC CL A',       value: 47100,  pct: -17.3, price: 402.19, cost: 0.88 },
+  { sym: 'SPSS',  name: 'SUPER POWERFUL SPACE SHIP CO',  value: 44300,  pct: -27.5, price: 41.27,  cost: 1.34 },
+];
+const OTHER = [                     // other accounts (balance after today, today's %); the 401(k) is solved so totals hit TARGET / TODAY_PCT
+  { name: 'Roth IRA',     sub: 'Individual Retirement',  group: 'Retirement', value: 132418.06, pct: -15.6 },
+  { name: 'Rollover IRA', sub: 'Individual Retirement',  group: 'Retirement', value: 201377.52, pct: -15.8 },
+];
+function computePortfolio() {
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const rows = POS.map((p) => {
+    const qty = Math.round((p.value / p.price) * 1000) / 1000;
+    const prev = p.price / (1 + p.pct / 100);
+    const cur = r2(qty * p.price), today = r2(qty * (p.price - prev));
+    const avg = r2(p.price * p.cost), costTotal = r2(qty * avg);
+    return { ...p, qty, prev, chg: p.price - prev, cur, today, avg, costTotal, gain: r2(cur - costTotal), gainPct: (cur / costTotal - 1) * 100 };
+  });
+  const indCur = r2(rows.reduce((s, r) => s + r.cur, 0) + CASH);
+  const indToday = r2(rows.reduce((s, r) => s + r.today, 0));
+  const indCost = r2(rows.reduce((s, r) => s + r.costTotal, 0) + CASH);
+  rows.forEach((r) => (r.share = (r.cur / indCur) * 100));
+  const accts = [{ name: 'Individual - TOD', sub: 'Brokerage', group: 'Investment', value: indCur, today: indToday, pct: (indToday / (indCur - indToday)) * 100, selected: true }];
+  for (const o of OTHER) { const prev = o.value / (1 + o.pct / 100); accts.push({ ...o, today: r2(o.value - prev) }); }
+  const totalToday = r2(TARGET - TARGET / (1 + TODAY_PCT / 100));
+  const k = r2(TARGET - accts.reduce((s, a) => s + a.value, 0));
+  const kToday = r2(totalToday - accts.reduce((s, a) => s + a.today, 0));
+  accts.push({ name: '401(k) Savings Plan', sub: 'Employer Retirement Plan', group: 'Retirement', value: k, today: kToday, pct: (kToday / (k - kToday)) * 100 });
+  return { rows, accts, indCur, indToday, indCost, indGain: r2(indCur - indCost), total: TARGET, totalToday };
+}
+
+const P = computePortfolio();
+const money = (n, sign) => (sign && n > 0 ? '+' : n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pct = (n) => (n > 0 ? '+' : n < 0 ? '-' : '') + Math.abs(n).toFixed(2) + '%';
+const cls = (n) => (n < 0 ? 'loss' : n > 0 ? 'gain' : '');
+
+// hero
+document.getElementById('heroTotal').textContent = money(P.total);
+document.getElementById('heroChg').innerHTML = '&#9660; ' + money(P.totalToday, true) + ' (' + pct(TODAY_PCT) + ') today';
+document.getElementById('heroPct').textContent = pct(TODAY_PCT);
+
+// sidebar
+let side = `<div class="gear">&#9881;</div>
+  <div class="all"><b>All accounts</b><div class="amt"><div>${money(P.total)}</div><div class="loss">${money(P.totalToday, true)} (${pct(TODAY_PCT)})</div></div></div>`;
+let grp = '';
+for (const a of P.accts) {
+  if (a.group !== grp) { grp = a.group; side += `<div class="grp">${grp}</div>`; }
+  side += `<div class="acct${a.selected ? ' sel' : ''}"><div><div class="n">${a.name}</div><div class="s">${a.sub}</div></div>
+    <div class="v"><div>${money(a.value)}</div><div class="loss">${money(a.today, true)} (${pct(a.pct)})</div></div></div>`;
+}
+side += `<div class="act"><i>+</i>Open an account</div><div class="act"><i>&#128279;</i>Link an external account</div>`;
+document.getElementById('side').innerHTML = side;
+
+// positions table
+const H = ['Symbol', 'Last Price', 'Last Price Change', "$ Today's Gain/Loss", "% Today's Gain/Loss", '$ Total Gain/Loss', '% Total Gain/Loss', 'Current Value', '% of Account', 'Quantity', 'Average Cost Basis', 'Cost Basis Total', '52-Week Range'];
+let t = '<thead><tr>' + H.map((h) => `<th>${h}</th>`).join('') + '</tr></thead><tbody>';
+t += `<tr class="grouphdr"><td colspan="13">Individual - TOD<a>Manage Dividends</a></td></tr>`;
+t += `<tr class="note"><td colspan="13">&#9776;&nbsp; You can now view your positions grouped by investment type. This view can be enabled in settings.<span>&#10005;</span></td></tr>`;
+t += `<tr><td><span class="sym">Cash</span><span class="desc">HELD IN MONEY MARKET</span></td><td></td><td></td><td></td><td></td><td></td><td></td>
+  <td>${money(CASH)}</td><td>${(CASH / P.indCur * 100).toFixed(2)}%</td><td></td><td></td><td></td><td></td></tr>`;
+const range = (r) => { const lo = r.price * 0.97, hi = r.prev * 1.16, at = ((r.price - lo) / (hi - lo)) * 100;
+  return `<span class="rng"><i><b style="left:${at.toFixed(1)}%"></b></i><span><em>${lo.toFixed(2)}</em><em>${hi.toFixed(2)}</em></span></span>`; };
+for (const r of P.rows) {
+  t += `<tr${r.sym === 'SPSS' ? ' class="open"' : ''}><td><span class="sym">${r.sym}</span><span class="desc">${r.name}</span></td>
+    <td>$${r.price.toFixed(2)}</td><td class="loss">${money(r.chg, true)}</td>
+    <td class="loss">${money(r.today, true)}</td><td class="loss">${pct(r.pct)}</td>
+    <td class="${cls(r.gain)}">${money(r.gain, true)}</td><td class="${cls(r.gain)}">${pct(r.gainPct)}</td>
+    <td>${money(r.cur)}</td><td>${r.share.toFixed(2)}%</td><td>${r.qty.toLocaleString('en-US', { maximumFractionDigits: 3 })}</td>
+    <td>$${r.avg.toFixed(2)}</td><td>${money(r.costTotal)}</td><td>${range(r)}</td></tr>`;
+  if (r.sym === 'SPSS') {   // expanded lot history, like a real brokerage's row detail
+    const lots = [['Mar-04-2025', 'Long', 0.40, 58.10], ['Aug-19-2025', 'Long', 0.25, 61.75], ['Jan-12-2026', 'Short', 0.20, 49.20], ['Jun-30-2026', 'Short', 0.15, 44.85]];
+    let lt = '<table><thead><tr><th>Acquired</th><th>Term</th><th>$ Total Gain/Loss</th><th>% Total Gain/Loss</th><th>Current Value</th><th>Quantity</th><th>Average Cost Basis</th><th>Cost Basis Total</th></tr></thead><tbody>';
+    for (const [d, term, share, cost] of lots) {
+      const q = Math.round(r.qty * share * 1000) / 1000, cv = q * r.price, cb = q * cost, g = cv - cb;
+      lt += `<tr><td>${d}</td><td>${term}</td><td class="${cls(g)}">${money(g, true)}</td><td class="${cls(g)}">${pct((cv / cb - 1) * 100)}</td><td>${money(cv)}</td><td>${q.toFixed(3)}</td><td>$${cost.toFixed(2)}</td><td>${money(cb)}</td></tr>`;
+    }
+    lt += '</tbody></table>';
+    t += `<tr class="detail"><td colspan="13"><div class="dbox"><div class="t">SUPER POWERFUL SPACE SHIP CO<span>&#10005;</span></div>
+      <div class="btns"><span class="btn fill">Buy</span><span class="btn fill">Sell</span><span class="btn">Set Exit Plan</span></div>
+      <div class="sub-tabs"><span class="on">Purchase History</span><span>Research</span></div>${lt}</div></td></tr>`;
+  }
+}
+t += `<tr class="total"><td>Account Total</td><td></td><td></td><td class="loss">${money(P.indToday, true)}</td><td class="loss">${pct(P.indToday / (P.indCur - P.indToday) * 100)}</td>
+  <td class="${cls(P.indGain)}">${money(P.indGain, true)}</td><td class="${cls(P.indGain)}">${pct(P.indGain / P.indCost * 100)}</td><td>${money(P.indCur)}</td><td>100.00%</td><td></td><td></td><td>${money(P.indCost)}</td><td></td></tr>`;
+document.getElementById('pos').innerHTML = t + '</tbody>';
+
+// scale the whole page with the screen, but only half as much as a full fit: the layout is designed ~1548px wide,
+// so a 1920px monitor shows it ~12% bigger (a full fit would be ~24%)
+const SCALE_AMOUNT = 0.5;   // 0 = never scale, 1 = fill the full width
+function fitToScreen() { document.documentElement.style.zoom = Math.max(0.8, 1 + (innerWidth / 1548 - 1) * SCALE_AMOUNT); }
+fitToScreen();
+addEventListener('resize', fitToScreen);
+</script>
+</body>
+</html>
