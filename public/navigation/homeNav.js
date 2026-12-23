@@ -46,6 +46,38 @@ document.write(`
                   cursor:pointer;
             }
 
+            .imdbNavButton{
+                  display:inline-flex;
+                  align-items:center;
+                  justify-content:center;
+                  box-sizing:border-box;
+                  height:50px;
+                  width:92px;
+                  background-color:#F5C518;
+                  border:1px solid #F5C518;
+                  border-radius:0.25rem;
+                  overflow:hidden;
+                  vertical-align:middle;
+                  transition:transform 0.3s, filter 0.3s;
+            }
+
+            .imdbNavButton img{
+                  display:block;
+                  width:68px;
+                  height:34px;
+                  object-fit:cover;
+            }
+
+            .imdbNavButton:hover, .imdbNavButton:focus-visible{
+                  -webkit-filter: drop-shadow(0px 0px 10px #F5C518);
+                  filter: drop-shadow(0px 0px 10px #F5C518);
+                  transform:scale(1.05);
+            }
+
+            @media (min-width:992px) and (max-width:1023px){
+                  .imdbNavButton{ width:72px; }
+            }
+
             .fadeInNavbar {
                   animation: fadeInNavbar 0.35s ease-in-out forwards; 
             }
@@ -85,6 +117,9 @@ document.write(`
                 <ul class="navbar-nav ms-auto me-1 mb-3 mb-lg-0">
                      <li class="nav-item me-2">
                         <a class="nav-link font-increase-2x" href="https://elcm.ethantwu.com" data-bs-toggle="tooltip" data-bs-placement="bottom" title="ELCM" id="elcm">ELCM Studio</a>
+                    </li>
+                    <li class="nav-item me-2 mb-2 mb-lg-0">
+                        <a class="imdbNavButton" href="/imdb.html" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Ethan's IMDb" id="imdb"><img src="/public/logos/imdb.png" alt="IMDb"></a>
                     </li>
                     <a href="/media.html" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Social Media" ><button class="btn btn-danger fs-4">Media</button></a>
                 </ul>
